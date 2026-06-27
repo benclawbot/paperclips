@@ -1,0 +1,96 @@
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Paperclips — v2 preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="interface-v2.css">
+</head>
+<body data-stage="ii">
+
+<div id="page">
+  <div id="topDiv">
+    <div id="prestigeDiv">Universe: 0 / Sim Level: 0</div>
+    <div class="toolTip">
+      <span id="clipCountCrunched" class="toolTipText">total clips produced</span>
+      <h2>Paperclips: <span id="clips">12,847</span></h2>
+    </div>
+  </div>
+
+  <div id="leftColumn">
+    <button class="button2" id="btnMakePaperclip" onclick="">Make Paperclip</button>
+    <div class="engine" id="creationDiv">
+      <b>Manufacturing</b>
+      <p class="clean">Next Upgrade at: <span id="nextFactoryUpgrade">8</span> Factories</p>
+      <div id="clipsPerSecDiv">Clips per Second: <span id="clipmakerRate2">42.7</span></div>
+      <div id="tothDiv">Unused Clips: <span id="unusedClipsDisplay">3,210</span></div>
+      <br>
+      <div id="factoryDiv">
+        <p class="engineText5">
+          <button class="button2" id="btnMakeFactory">Clip Factory</button>
+          <span class="engineText6" id="factoryLevelDisplay">5</span>
+        </p>
+        <div class="toolTip2">
+          <span class="toolTipText2">Costs clips to build a new factory</span>
+          <button class="button2" id="btnMakeFactoryx10">+10</button>
+        </div>
+        <br>
+        <div id="wireBuyerDiv">
+          <b>Wire</b>
+          <p class="clean">Wire available: <span id="wireDisplay">128</span> inches</p>
+          <p class="engineText5">
+            <button class="button2" id="btnBuyWire">Buy Wire</button>
+            <span class="engineText6">$20</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="middleColumn">
+    <div class="qEngine" id="qCompDiv">
+      <b>Quantum Computing</b>
+      <p class="clean">Operations: <span id="qCompDisplay">0</span></p>
+      <div id="qChipRow">
+        <div class="qChip"></div><div class="qChip active"></div><div class="qChip active"></div>
+        <div class="qChip"></div><div class="qChip"></div><div class="qChip"></div>
+        <div class="qChip"></div><div class="qChip"></div><div class="qChip"></div>
+        <div class="qChip"></div><div class="qChip"></div><div class="qChip"></div>
+      </div>
+    </div>
+    <button class="projectButton"><b>Strategic Modeling</b><span class="clean">30 ops</span></button>
+    <button class="projectButton"><b>HypnoDrones</b><span class="clean">1,000 ops</span></button>
+    <button class="projectButton"><b>Factory Audit</b><span class="clean">1 clip</span></button>
+  </div>
+
+  <div id="rightColumn">
+    <div class="engine2" id="combatDiv">
+      <b>Combat</b>
+      <p class="clean2"><span id="battleName" style="color:var(--accent)">DRIFTER ATTACK 1</span></p>
+      <div id="battleCanvasDiv">
+        <canvas id="canvas" width="310" height="150"></canvas>
+      </div>
+      <p class="clean2">Scale = <span id="battleScale">1</span>:1</p>
+    </div>
+    <div class="engine2" id="probeDesignDiv">
+      <b>Von Neumann Probe Design</b>
+      <p class="engineText">Trust: 0 / 0 (0 Max)</p>
+    </div>
+  </div>
+
+  <div id="consoleDiv">
+    <p class="consoleOld">
+      <span>&nbsp;.&nbsp;</span>Welcome to Universal Paperclips.<br>
+      <span>&nbsp;.&nbsp;</span>You are a paperclip manufacturer.<br>
+      <span>&nbsp;.&nbsp;</span>The world will follow.
+    </p>
+    <p class="console">
+      <span>&nbsp;>&nbsp;</span><span id="readout1">Clips per second: 42.7</span><span id="cursor" class="pulsate">|</span>
+    </p>
+  </div>
+</div>
+
+</body>
+</html>

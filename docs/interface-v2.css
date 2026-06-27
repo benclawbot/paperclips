@@ -1,0 +1,707 @@
+/* ============================================================
+   Universal Paperclips — Visual Redesign (v2)
+   Concept: "Quiet Office → Cosmic Engine"
+   Stage-driven CSS: body[data-stage] swaps the design tokens.
+   ============================================================ */
+
+/* ---------- Fonts (system-loaded; we provide local fallback) ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ---------- Stage I: Workshop (default — warm off-white desk) ---------- */
+:root {
+  --bg:            #FAF7F2;
+  --bg-elev:       #FFFFFF;
+  --bg-sunken:     #F1ECE3;
+  --ink:           #1A1814;
+  --ink-soft:      rgba(26, 24, 20, 0.60);
+  --ink-faint:     rgba(26, 24, 20, 0.30);
+  --accent:        #C2410C;          /* paperclip copper */
+  --accent-hover:  #9A330A;
+  --accent-glow:   rgba(194, 65, 12, 0.14);
+  --line:          rgba(26, 24, 20, 0.08);
+  --line-strong:   rgba(26, 24, 20, 0.18);
+  --success:       #166534;
+  --warn:          #92400E;
+  --console-bg:    #1A1814;
+  --console-ink:   #7B9C6F;          /* muted CRT green */
+  --console-old:   #4A5544;
+
+  --radius-card:   6px;
+  --radius-btn:    4px;
+  --radius-chip:   2px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-ui:      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", "SF Mono", Consolas, Monaco, monospace;
+
+  --ease-out:     cubic-bezier(.2, .7, .2, 1);
+  --dur-fast:     120ms;
+  --dur-mid:      250ms;
+  --dur-slow:     800ms;
+
+  --shadow-card:  0 1px 0 var(--line);
+  --shadow-pop:   0 1px 0 var(--line), 0 0 0 3px var(--accent-glow);
+}
+
+/* ---------- Stage II: Industrial ---------- */
+body[data-stage="ii"] {
+  --bg:           #F2F1EE;
+  --bg-elev:      #F8F7F4;
+  --bg-sunken:    #E7E5E0;
+  --ink-soft:     rgba(20, 22, 26, 0.62);
+  --line:         rgba(20, 22, 26, 0.10);
+  --line-strong:  rgba(20, 22, 26, 0.20);
+}
+
+/* ---------- Stage III: Computational (cool, cyan hint) ---------- */
+body[data-stage="iii"] {
+  --bg:           #EFF1F4;
+  --bg-elev:      #F6F8FA;
+  --bg-sunken:    #E2E6EC;
+  --ink:          #0E1620;
+  --accent:       #0891B2;           /* quantum cyan, the one color shift */
+  --accent-hover: #0E7490;
+  --accent-glow:  rgba(8, 145, 178, 0.16);
+  --console-bg:   #0A141C;
+  --console-ink:  #6BC5D8;
+  --console-old:  #3A5763;
+}
+
+/* ---------- Stage IV: Spacefaring (deep navy) ---------- */
+body[data-stage="iv"] {
+  --bg:           #0E1726;
+  --bg-elev:      #18243A;
+  --bg-sunken:    #070C18;
+  --ink:          #E6EBF2;
+  --ink-soft:     rgba(230, 235, 242, 0.65);
+  --ink-faint:    rgba(230, 235, 242, 0.30);
+  --line:         rgba(230, 235, 242, 0.10);
+  --line-strong:  rgba(230, 235, 242, 0.22);
+  --console-bg:   #04060C;
+  --console-ink:  #7BD3E8;
+  --console-old:  #2A4A5A;
+  --shadow-card:  0 1px 0 var(--line-strong);
+}
+
+/* ---------- Stage V: Cosmic (pure black, the clip counter is the only light) ---------- */
+body[data-stage="v"] {
+  --bg:           #050608;
+  --bg-elev:      #0A0C10;
+  --bg-sunken:    #020203;
+  --ink:          #FFFFFF;
+  --ink-soft:     rgba(255, 255, 255, 0.55);
+  --ink-faint:    rgba(255, 255, 255, 0.22);
+  --line:         rgba(255, 255, 255, 0.06);
+  --line-strong:  rgba(255, 255, 255, 0.16);
+  --console-bg:   #000000;
+  --console-ink:  #C7E9F1;
+  --console-old:  #1F3A45;
+}
+
+/* ============================================================
+   Reset & base
+   ============================================================ */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
+}
+
+/* ============================================================
+   Page layout — CSS Grid (replaces the 3 floats)
+   ============================================================ */
+#page {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "top    top      top"
+    "left   center   right"
+    "left   center   right"
+    "dock   dock     dock";
+  gap: var(--space-4);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  min-height: 100vh;
+}
+
+#topDiv        { grid-area: top; }
+#leftColumn    { grid-area: left; display: flex; flex-direction: column; gap: var(--space-3); }
+#middleColumn  { grid-area: center; display: flex; flex-direction: column; gap: var(--space-3); }
+#rightColumn   { grid-area: right; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+#consoleDiv    { grid-area: dock; }
+
+/* ============================================================
+   Top bar — the hero
+   ============================================================ */
+#topDiv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+#prestigeDiv {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+#prestigeDiv span {
+  color: var(--ink);
+  font-weight: 500;
+  margin: 0 2px;
+}
+
+/* The hero: paperclip counter */
+.toolTip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  position: relative;
+}
+
+#clips, .toolTip h2 {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  color: var(--ink);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-slow) var(--ease-out);
+}
+
+.toolTipText {
+  position: absolute;
+  top: -28px;
+  right: 0;
+  background: var(--ink);
+  color: var(--bg-elev);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  border-radius: var(--radius-btn);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  pointer-events: none;
+}
+
+.toolTip:hover .toolTipText {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   Card primitive (replaces .engine, .engine2, .swarmEngine, .qEngine)
+   ============================================================ */
+.engine, .engine2, .swarmEngine, .qEngine {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  margin: 0;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast);
+}
+
+.engine:hover, .engine2:hover {
+  border-color: var(--line-strong);
+}
+
+/* The b <b> labels inside cards become the section header */
+.engine b, .engine2 b, .swarmEngine b, .qEngine b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: var(--space-3);
+}
+
+/* ============================================================
+   Typography cleanup — kill the .engineTextN zoo
+   ============================================================ */
+p, .engineText, .engineText1, .engineText2, .engineText3, .engineText4,
+.engineText5, .engineText6, .engineText7, .engineText8, .engineText9, .engineText10,
+.clean, .clean2, .clean3 {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 var(--space-2) 0;
+}
+
+.clean, .clean2, .clean3 { font-size: 12px; color: var(--ink-soft); }
+.clean2 { margin-bottom: 0; }
+.clean3 { margin-bottom: var(--space-2); }
+
+.engineText5 { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.engineText6 { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.engineText8 { color: var(--ink-soft); font-size: 12px; }
+.engineText9 { color: var(--accent); font-weight: 500; }
+
+h2 { font-family: var(--font-display); font-weight: 400; }
+
+/* The .button1, .button2 -> .btn, .btn--primary, .btn--ghost, .btn--buy */
+button, .button, .button2, .projectButton {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+  outline: none;
+}
+
+button:hover, .button:hover, .button2:hover, .projectButton:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+button:active, .button:active, .button2:active, .projectButton:active {
+  transform: translateY(0);
+  background: var(--bg-sunken);
+}
+
+button:disabled, .button:disabled, .button2:disabled, .projectButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* The hero action: Make Paperclip */
+#btnMakePaperclip {
+  background: var(--accent);
+  color: #FFF;
+  border-color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 14px 20px;
+  width: 100%;
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  transition: background var(--dur-fast), box-shadow var(--dur-mid), transform var(--dur-fast);
+  margin-bottom: var(--space-4);
+}
+
+#btnMakePaperclip:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 6px var(--accent-glow);
+}
+
+#btnMakePaperclip:active { transform: translateY(1px) scale(0.99); }
+
+/* Project cards (tall, full-width buttons in center column) */
+.projectButton {
+  width: 100%;
+  height: auto;
+  min-height: 64px;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  margin-bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.projectButton:hover {
+  background: var(--bg-elev);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pop);
+}
+
+/* ============================================================
+   Tooltips — unify the 3 separate tooltip systems
+   ============================================================ */
+.toolTip, .toolTip2, .toolTip3 {
+  position: relative;
+  display: inline-block;
+}
+
+.toolTipText, .toolTipText2, .toolTipText3,
+#clipCountCrunched, #farmRebootToolTip, #batteryRebootToolTip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  background: var(--ink);
+  color: var(--bg-elev);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: var(--radius-btn);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  max-width: 240px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.toolTip:hover .toolTipText,
+.toolTip2:hover .toolTipText2,
+.toolTip3:hover .toolTipText3,
+.toolTip:hover #clipCountCrunched,
+.toolTip3:hover #farmRebootToolTip,
+.toolTip3:hover #batteryRebootToolTip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+   Quantum chips
+   ============================================================ */
+.qChip {
+  width: 22px;
+  height: 22px;
+  margin: 2px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  float: left;
+  transition: background var(--dur-mid) var(--ease-out), border-color var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid);
+}
+
+.qChip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ============================================================
+   Tables (strategic model results)
+   ============================================================ */
+table.table1, table.table2, table.table3 {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin: var(--space-2) 0;
+}
+
+table.table1 tr:nth-child(even) { background: var(--bg-sunken); }
+
+table.table1 td, table.table2 td, table.table3 td {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+table.table2 td:nth-child(1) {
+  text-align: right;
+  padding-right: var(--space-2);
+  font-weight: 500;
+  border-left: none;
+  border-top: none;
+  border-bottom: none;
+}
+
+/* ============================================================
+   Console (the dock — sticky bottom, mono)
+   ============================================================ */
+#consoleDiv {
+  background: var(--console-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  min-height: 92px;
+  transition: background var(--dur-slow) var(--ease-out);
+}
+
+p.console, p.consoleOld {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--console-ink);
+}
+
+p.consoleOld { color: var(--console-old); }
+p.consoleOld span { color: var(--console-old); margin-right: var(--space-2); }
+
+p.console span:first-child {
+  color: var(--accent);
+  margin-right: var(--space-2);
+  user-select: none;
+}
+
+.pulsate {
+  animation: pulsate 1s ease-out infinite;
+  color: var(--console-ink);
+  font-weight: 300;
+}
+
+@keyframes pulsate {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Hypno drone event (the "they are reading" big text overlay) */
+#hypnoDroneEventDiv {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 50;
+  pointer-events: none;
+}
+
+p.hypnoDrone {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 12vw, 140px);
+  font-weight: 300;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  color: #FFF;
+  letter-spacing: -0.04em;
+  text-align: center;
+  line-height: 1;
+  margin: 0;
+  text-shadow: 0 0 60px rgba(255, 255, 255, 0.4);
+}
+
+/* ============================================================
+   The cover / white flash (boot animation)
+   ============================================================ */
+#cover {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-elev);
+  z-index: 1000;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+
+/* ============================================================
+   Battle canvas
+   ============================================================ */
+canvas {
+  display: block;
+  margin: var(--space-2) auto;
+  width: 100%;
+  max-width: 310px;
+  height: 150px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+}
+
+#battleInterfaceDiv {
+  padding: var(--space-2) 0;
+}
+
+#battleName {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#battleResult {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   Slider (swarm work/think)
+   ============================================================ */
+#swarmSliderDiv {
+  position: relative;
+  display: block;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) 0;
+}
+
+#swarmSlider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--bg-sunken);
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+}
+
+#swarmSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+#swarmSlider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+#sliderLabelWork, #sliderLabelThink {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  display: inline-block;
+  width: 48%;
+}
+
+#sliderLabelThink { text-align: right; }
+
+/* ============================================================
+   Numeric displays — give the big numbers presence
+   ============================================================ */
+#clips, .qChip, .engineText6, table td, #prestigeDiv span,
+#farmLevel, #batteryLevel, #factoryLevelDisplay, #probeSpeedDisplay,
+#probeNavDisplay, #probeRepDisplay, #probeHazDisplay, #probeFacDisplay,
+#probeHarvDisplay, #probeWireDisplay, #probeTrustUsedDisplay,
+#probeTrustDisplay, #maxTrustDisplay, #maxStorage, #storedPower,
+#unusedClipsDisplay, #clipmakerRate2, #nextFactoryUpgrade, #yomiDisplay,
+#honorDisplay, #honorAmount, #autoTourneyStatus, #newTourneyCost,
+#facPowConRate, #dronePowConRate, #performance, #powerConsumptionRate,
+#powerProductionRate, #farmCost, #batteryCost, #battleScale, #battleResultSign {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Section spacing inside cards
+   ============================================================ */
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--space-3) 0;
+}
+
+#factoryDiv, #wireBuyerDiv, #creationDiv { margin-bottom: var(--space-2); }
+
+/* Investment / strategy splits: the inline floats */
+#investmentDiv1, #investmentDiv2, #stratDiv1, #stratDiv2 {
+  display: inline-block;
+  vertical-align: top;
+}
+
+#investmentDiv1, #stratDiv1 {
+  width: 95px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 2px;
+}
+
+#investmentDiv2, #stratDiv2 { width: calc(100% - 105px); margin-left: var(--space-2); }
+
+/* ============================================================
+   Subtle stars in cosmic stage
+   ============================================================ */
+body[data-stage="v"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 71%, rgba(255,255,255,0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 53% 33%, rgba(255,255,255,0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 88%, rgba(255,255,255,0.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 12%, rgba(255,255,255,0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 47%, rgba(255,255,255,0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 7%  62%, rgba(255,255,255,0.4) 50%, transparent 51%);
+  pointer-events: none;
+  z-index: -1;
+  animation: drift 90s linear infinite;
+}
+
+@keyframes drift {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-200px); }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ============================================================
+   Narrow viewports — collapse to one column
+   ============================================================ */
+@media (max-width: 960px) {
+  #page {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "top"
+      "left"
+      "center"
+      "right"
+      "dock";
+  }
+  #clips, .toolTip h2 { font-size: 32px; }
+}
